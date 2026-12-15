@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>2027直觉选色 · 完整解读</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FAF9F6;color:#2B2320;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:28px;text-align:center;letter-spacing:1px}
+.sub{text-align:center;color:#8A7B72;margin:8px 0 24px;font-size:14px}
+.card{background:#fff;border:1px solid #EFE6DC;border-radius:18px;padding:22px;margin-bottom:16px}
+input{width:100%;padding:14px;border:1px solid #E5D9CC;border-radius:12px;font-size:16px;text-align:center;letter-spacing:2px;background:#FAF9F6}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:#D96C8A;color:#fff;font-size:17px;font-weight:600;margin-top:14px;cursor:pointer}
+button.ghost{background:#fff;color:#D96C8A;border:1px solid #EFC9D4}
+.hint{font-size:13px;color:#A08D80;text-align:center;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.orb{cursor:pointer;text-align:center;position:relative}
+.orb .ball{width:64px;height:64px;border-radius:50%;margin:0 auto;box-shadow:inset -8px -10px 18px rgba(0,0,0,.18),inset 6px 8px 14px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.08)}
+.orb .nm{font-size:13px;margin-top:6px}
+.orb .no{position:absolute;top:-4px;right:6px;background:#D96C8A;color:#fff;width:24px;height:24px;border-radius:50%;font-size:13px;line-height:24px;display:none}
+.orb.sel .no{display:block}
+.orb.sel .ball{outline:3px solid #D96C8A;outline-offset:2px}
+.role{font-size:13px;color:#D96C8A;font-weight:700;letter-spacing:2px}
+.big{font-size:22px;font-weight:700;margin:4px 0}
+.whisper{font-size:17px;color:#8C5A6B;font-weight:600}
+.sec{font-size:15px;color:#4A3E38;margin-top:10px}
+.sec b{color:#2B2320}
+.combo{background:linear-gradient(135deg,#FFF3F5,#FDF8EE)}
+.act li{margin-left:20px;font-size:15px;color:#4A3E38}
+.foot{font-size:12px;color:#B4A295;text-align:center;margin-top:24px}
+.hidden{display:none}
+</style></head><body><div class="wrap">
+<h1>2027 直觉选色</h1>
+<p class="sub">凭直觉选三个颜色 · 收下属于你的完整解读</p>
+
+<div id="gate" class="card">
+<p style="text-align:center;margin-bottom:14px">请输入购买后收到的兑换码</p>
+<input id="code" placeholder="兑换码" autocomplete="off">
+<button onclick="unlock()">进入解读</button>
+<p class="hint">兑换码在小红书订单私信里 · 可不限次数重测</p>
+</div>
+
+<div id="pick" class="hidden">
+<div class="card">
+<p style="text-align:center;margin-bottom:16px">不要想太久，凭第一直觉<br><b>按顺序点选三个最想靠近的颜色</b></p>
+<input id="nums" placeholder="或直接输入三个数字，如 2 9 17" autocomplete="off" inputmode="numeric">
+<button class="ghost" onclick="byNumbers()">按这三个数字生成解读</button>
+<p class="hint">数字顺序就是解读顺序：第一个看现在，第二个看想要，第三个看提醒</p>
+<div class="grid" id="grid"></div>
+<button id="go" onclick="report()" disabled style="opacity:.45">还差 3 个颜色</button>
+<button class="ghost" onclick="reset()">重新选</button>
+</div></div>
+
+<div id="result" class="hidden"></div>
+<p class="foot">原创娱乐内容 · 结果为自我观察参考，不构成运势预测或专业建议</p>
+</div>
+<script>
+const DATA=[{"n": 1, "name": "紫水晶", "light": "#C9A7EB", "deep": "#7B4FA6", "kw": "心静", "cat": "静心", "whisper": "心静一点，事情就清楚了", "deep_text": "你最近脑子里装的事太多，越想越乱。紫色被你选中，说明你缺的不是答案，是安静下来听自己说话的时间。很多纠结不是想不通，是太吵了。", "love": "感情里你容易反复复盘对方一句话。先停一晚再回，答案往往自己浮出来。", "work": "把待办写下来只留三件，其余先放着。专注本身就是你的解药。", "act": "今晚睡前把手机放远一点，留十分钟什么都不刷。"}, {"n": 2, "name": "粉晶", "light": "#F6C6D3", "deep": "#D96C8A", "kw": "被爱", "cat": "爱", "whisper": "你是被好好爱着的", "deep_text": "你选了最柔软的颜色。说明你心里有个地方，一直在等一句确定的话：你值得被好好对待。这不是脆弱，是你太久没被温柔接住过。", "love": "别总用懂事换喜欢。真正对你好的人，不需要你先证明自己值得。", "work": "对自己说话的语气，换成对好朋友说话的语气试试。", "act": "今天主动对一个对你好的人说声谢谢，把爱流动起来。"}, {"n": 3, "name": "白水晶", "light": "#F2EFE9", "deep": "#B9B2A4", "kw": "清理", "cat": "清理", "whisper": "把杂念清一清，回到自己", "deep_text": "白色是清空的颜色。你选它，说明你想把一些人、一些事、一些情绪从心里腾出去。不是翻脸，是腾地方给新东西进来。", "love": "放不下的人和事，先别逼自己放下。先减少联系频率，空间会慢慢回来。", "work": "清理一个抽屉、一百张截图、一个不再用的群。外在清爽，内在跟着松。", "act": "今天删掉十张没用的截图，或者退出一个早就不看的群。"}, {"n": 4, "name": "天河石", "light": "#A8D8C8", "deep": "#3E8E76", "kw": "放松", "cat": "静心", "whisper": "此刻就很好，慢慢享受", "deep_text": "你太习惯赶路了，连休息都有负罪感。天河石提醒你：不是所有时间都要用来证明什么，慢慢来也是一种前进。", "love": "约会别排满行程。留一点空白，关系反而有呼吸感。", "work": "把一个目标拆小到今天就能做完一小步，完成感比焦虑有用。", "act": "今天给自己留半小时，不安排、不打卡、不发朋友圈。"}, {"n": 5, "name": "海蓝宝", "light": "#A9CCE8", "deep": "#4A7FB5", "kw": "表达", "cat": "表达", "whisper": "想说的话，可以轻轻说出来", "deep_text": "你有很多话卡在心里：怕说错、怕被误会、怕显得矫情。但憋着的委屈不会消失，只会变成距离。", "love": "需求说出来不丢人。'我希望你多陪陪我'比冷战有用一百倍。", "work": "开会时先说结论再说理由，你的声音值得被听见。", "act": "今天把一句憋了很久的话，用最平静的语气说出口。"}, {"n": 6, "name": "黄水晶", "light": "#F5D67B", "deep": "#C9930A", "kw": "行动", "cat": "行动", "whisper": "想要的，就主动去拿", "deep_text": "黄色是行动和丰盛感的颜色。你选它，说明你心里有个目标已经等太久了，缺的不是机会，是你先迈出第一步的决心。", "love": "喜欢就主动一点。主动不是掉价，是不把人生交给猜测。", "work": "别等准备好再开始。先做一个最小版本，市场会告诉你答案。", "act": "今天为那个目标做一件五分钟就能完成的小事。"}, {"n": 7, "name": "黑曜石", "light": "#5A5566", "deep": "#23202B", "kw": "边界", "cat": "边界", "whisper": "你的边界，值得被尊重", "deep_text": "黑色是保护色。你最近可能被消耗得有点多：谁的情绪都接、谁的请求都答应。选黑曜石的人，需要先把自己护住。", "love": "说'不'不会让你失去真正爱你的人，只会筛掉消耗你的人。", "work": "学会拒绝不属于你的活。你的时间先留给你的目标。", "act": "今天拒绝一件你其实不想答应的小事，不用解释太多。"}, {"n": 8, "name": "绿幽灵", "light": "#9CC5A1", "deep": "#3F7A4E", "kw": "成长", "cat": "成长", "whisper": "你在悄悄长大，别急", "deep_text": "绿色是生长的颜色。你的成长不是爆发型的，是扎根型的：别人看不见的那些日子，你其实一直在往前走。", "love": "别拿自己的进度和别人比。感情里慢热的人，往往走得更稳。", "work": "复利藏在重复里。每天进步一点点，一年后判若两人。", "act": "记录下今天做成的一件小事，哪怕只是早睡了十分钟。"}, {"n": 9, "name": "月光石", "light": "#E4E0F0", "deep": "#8E86B8", "kw": "温柔", "cat": "爱", "whisper": "温柔不是软弱，是你的力量", "deep_text": "月光石的光是柔的。你选它，说明你最近想被温柔对待，也想学着温柔对待自己。你不需要一直坚强给谁看。", "love": "在对的人面前，你可以不用那么懂事。可以累，可以撒娇。", "work": "柔软地坚持，比强硬地对抗更能走远。谈判时先听后说。", "act": "今晚给自己做一杯热的，慢慢喝完再睡。"}, {"n": 10, "name": "红玛瑙", "light": "#E08A7B", "deep": "#B03A2E", "kw": "勇气", "cat": "行动", "whisper": "怕什么，先做了再说", "deep_text": "红色是勇气的颜色。你心里有件一直想做又不敢做的事：表白、换工作、开始副业。玛瑙说，先动起来，恐惧会变小。", "love": "心动了就别只靠暗示。一次真诚的表达，胜过一百次试探。", "work": "机会窗口不等人。先上车，再调整姿势。", "act": "今天把那件拖了很久的事，推进到'已经开始'的状态。"}, {"n": 11, "name": "蓝蕾丝玛瑙", "light": "#BFD9EA", "deep": "#6E9BB8", "kw": "沟通", "cat": "表达", "whisper": "好好说话，事情就顺了", "deep_text": "你选了最平和的蓝色。说明你最近卡在沟通上：话到嘴边变成吵架，或者干脆不说。平静地表达，是你今年的功课。", "love": "吵架时先说感受不说指责：'我有点难过'比'你总是这样'有效。", "work": "汇报工作先讲结果和下一步，领导最怕听不到重点。", "act": "今天和一个人沟通时，先复述一遍对方的意思再回应。"}, {"n": 12, "name": "太阳石", "light": "#F2B880", "deep": "#D97B29", "kw": "温暖", "cat": "温暖", "whisper": "把日子过暖一点", "deep_text": "橙色是太阳的颜色。你选它，说明你想让生活重新有热气：好好吃饭、见朋友、晒太阳。快乐不需要理由。", "love": "别把约会过成任务。一起吃顿好吃的、散散步，就是很好的相处。", "work": "状态好时效率自然高。先照顾好身体，再谈拼搏。", "act": "今天出门晒十分钟太阳，或者认真吃一顿热饭。"}, {"n": 13, "name": "萤石", "light": "#B5D99C", "deep": "#5E8C4A", "kw": "专注", "cat": "成长", "whisper": "一次只做一件事", "deep_text": "萤石是专注的颜色。你的注意力被切得太碎了：这个也想做、那个也想试，最后哪个都没做深。今年请你只选一条路。", "love": "别同时暧昧好几个、也别同时猜好几个。专注才有结果。", "work": "砍掉一半待办，剩下的做到极致。少即是多。", "act": "今天关掉通知两小时，只做手头最重要的一件事。"}, {"n": 14, "name": "坦桑石", "light": "#9AA8E0", "deep": "#4B5AA8", "kw": "转变", "cat": "成长", "whisper": "你正在变成新的自己", "deep_text": "深蓝紫是转变的颜色。你正处在新旧交替的阶段：旧的生活方式留不住，新的还没成型。不安是正常的，说明你在长大。", "love": "关系也在更新。有些人陪你走一段就够了，不必强留。", "work": "转型期先稳住现金流，再大胆试新方向。", "act": "写下你想告别的一个旧习惯，和想养成的一个新习惯。"}, {"n": 15, "name": "绿东陵", "light": "#A3C9A8", "deep": "#4E7D5A", "kw": "平衡", "cat": "静心", "whisper": "不偏不倚，刚刚好", "deep_text": "你选了最平衡的绿色。说明你最近在工作和生活、付出和索取之间找平衡点。记住：平衡不是平均分，是心里不委屈。", "love": "付出和被爱要对等。一直单向付出的关系，走不远。", "work": "忙碌和休息都要排进日程，休息不是偷懒，是维护产能。", "act": "今天检查一下：这周你为自己留的时间，有没有超过一小时。"}, {"n": 16, "name": "虎眼石", "light": "#D9A05B", "deep": "#8C5A1D", "kw": "决断", "cat": "行动", "whisper": "别犹豫了，你心里有答案", "deep_text": "虎眼石是决断的颜色。其实你早就知道该怎么选，只是在等一个'确定'的信号。信号不会来，决定本身就是信号。", "love": "他喜不喜欢你，你心里其实有数。别再为他找借口了。", "work": "两个选项纠结超过一周，就选那个让你更兴奋的。", "act": "今天把一个拖了很久的决定，做掉。"}, {"n": 17, "name": "草莓晶", "light": "#F4B8C1", "deep": "#D95D7A", "kw": "甜感", "cat": "爱", "whisper": "生活需要一点甜", "deep_text": "粉红色是甜感的颜色。你最近过得太'正确'了，缺一点心动、一点仪式感、一点没用的快乐。甜不是幼稚，是生命力。", "love": "给喜欢的人制造一点小惊喜，也给自己买一束花。", "work": "在工作里留一点好玩的空间，热爱是最好的续航。", "act": "今天买一样纯粹让自己开心的小东西，不用实用。"}, {"n": 18, "name": "青金石", "light": "#7E97C4", "deep": "#2E4A7A", "kw": "真话", "cat": "表达", "whisper": "对自己说真话", "deep_text": "深蓝是真话的颜色。你选它，说明你最近在回避一个真相：一段关系、一份工作、一个目标。对自己诚实，是改变的开始。", "love": "别再骗自己'他只是忙'。看行动，不看解释。", "work": "承认现状不丢人。知道自己在哪，才知道往哪走。", "act": "今天写下三句你一直不敢承认的真话，只给自己看。"}, {"n": 19, "name": "茶晶", "light": "#C4A484", "deep": "#7A5A38", "kw": "落地", "cat": "边界", "whisper": "先把脚下站稳", "deep_text": "茶色是落地的颜色。你想得很多、飘得很高，但现在最需要的是把基础打牢：存钱、健康、稳定的作息。根扎稳了，风吹不倒。", "love": "感情里先把自己过稳。你的生活越扎实，越不怕失去谁。", "work": "先存下三个月生活费，再谈诗和远方。安全感自己给。", "act": "今天记一笔账，看看钱到底花去了哪里。"}, {"n": 20, "name": "珍珠", "light": "#F3E9DC", "deep": "#C9A86A", "kw": "柔光", "cat": "温暖", "whisper": "你本来就发着光", "deep_text": "珍珠的光不刺眼，但谁都看得见。你选它，说明你不需要变成别人，你的温润和坚持本身就是魅力。被看见是迟早的事。", "love": "不用讨好所有人。懂你的人，自然会被你的光吸引。", "work": "把你的长板做长，比补短板更划算。被记住靠的是特点。", "act": "今天把你做得好的一件事，分享给一个欣赏你的人。"}], CAT={"静心": "你的三色里静心的能量很重——今年你最需要的不是更努力，是先把心安下来。心定了，判断力就回来了。", "爱": "你的三色里爱的能量很重——你心里有个柔软的地方在等被看见。今年请先好好爱自己，再让对的人走进来。", "行动": "你的三色里行动的能量很重——你已经想得够多了，今年的关键词是开始。先完成，再完美。", "表达": "你的三色里表达的能量很重——卡住你的不是能力，是没说出口的话。今年把话说出来，路就通了。", "成长": "你的三色里成长的能量很重——你正处在扎根期，看不见成果的日子最考验人。坚持住，拐点在后面。", "边界": "你的三色里边界的能量很重——你被消耗得太多了。今年先护住自己的时间和情绪，再谈其他。", "清理": "你的三色里清理的能量很重——旧的要腾出去，新的才能进来。今年适合断舍离，人和事都是。", "温暖": "你的三色里温暖的能量很重——你想把日子过出热气。今年多晒太阳、多见朋友、多吃热饭，状态会自己好起来。"}, TENSION=[[["行动"], ["静心"], "你身上同时有'想冲'和'想静'两种力量：白天想干一番大事，夜里只想躺平。这不是矛盾，是节奏问题——冲的时候全力冲，停的时候安心停，别互相指责。"], [["爱"], ["边界"], "你既渴望被爱，又怕被消耗。今年的课题是：打开心，但保留说不的权利。好的关系，不需要你牺牲边界来换。"], [["表达"], ["静心"], "你有很多话想说，又怕说出来打破平静。其实平静地表达，恰恰是维护关系最好的方式。"], [["行动"], ["清理"], "你想开始新的，又舍不得旧的。顺序别搞反：先清理，再出发，行李轻了才走得远。"]];
+const ROLES=["第一个颜色 · 你现在的状态","第二个颜色 · 你心里真正想要的","第三个颜色 · 2027 给自己的提醒"];
+let sel=[];
+function unlock(){
+  const v=document.getElementById('code').value.trim().toUpperCase();
+  if(v!=="COLOR2027"){alert("兑换码不对，再检查一下大小写和空格");return;}
+  localStorage.setItem("color2027","1");showPick();
+}
+function showPick(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('pick').classList.remove('hidden');
+  const g=document.getElementById('grid');g.innerHTML="";
+  DATA.forEach(d=>{
+    const el=document.createElement('div');el.className='orb';el.id='orb'+d.n;
+    el.innerHTML=`<div class="ball" style="background:radial-gradient(circle at 32% 30%,#ffffffcc,${d.light} 45%,${d.deep})"></div><div class="no"></div><div class="nm">${d.n} ${d.name}</div>`;
+    el.onclick=()=>toggle(d.n);g.appendChild(el);
+  });
+}
+function toggle(n){
+  const i=sel.indexOf(n);
+  if(i>=0)sel.splice(i,1);else if(sel.length<3)sel.push(n);else{alert("已经选满三个啦，点已选的颜色可以取消");return;}
+  DATA.forEach(d=>{const el=document.getElementById('orb'+d.n);const k=sel.indexOf(d.n);
+    el.classList.toggle('sel',k>=0);el.querySelector('.no').textContent=k>=0?k+1:"";});
+  const go=document.getElementById('go');
+  go.disabled=sel.length!==3;go.style.opacity=sel.length===3?1:.45;
+  go.textContent=sel.length===3?"生成我的完整解读":`还差 ${3-sel.length} 个颜色`;
+}
+function reset(){sel=[];document.getElementById('result').classList.add('hidden');
+  document.getElementById('pick').classList.remove('hidden');toggle(-1);sel=[];toggle(-1);}
+function byNumbers(){
+  const nums=(document.getElementById('nums').value.match(/\d+/g)||[]).map(Number);
+  if(nums.length!==3||nums.some(n=>n<1||n>20)||new Set(nums).size!==3){
+    alert("请输入三个不同的数字（1-20），用空格隔开，如 2 9 17");return;}
+  sel=nums;report();
+}
+function report(){
+  const picks=sel.map(n=>DATA[n-1]);
+  const cats={};picks.forEach(p=>cats[p.cat]=(cats[p.cat]||0)+1);
+  const dom=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0][0];
+  let tension="";
+  for(const [a,b,line] of TENSION){
+    const cs=new Set(picks.map(p=>p.cat));
+    if(a.some(x=>cs.has(x))&&b.some(x=>cs.has(x))){tension=line;break;}
+  }
+  let h=`<div class="card combo"><p class="role">你的三色组合</p>
+    <p class="big">${picks.map(p=>p.name).join(" · ")}</p>
+    <p class="sec">${CAT[dom]}</p>${tension?`<p class="sec">${tension}</p>`:""}</div>`;
+  picks.forEach((p,i)=>{
+    h+=`<div class="card"><p class="role">${ROLES[i]}</p>
+      <p class="big">${p.n}号 ${p.name} · ${p.kw}</p>
+      <p class="whisper">「${p.whisper}」</p>
+      <p class="sec">${p.deep_text}</p>
+      <p class="sec"><b>感情：</b>${p.love}</p>
+      <p class="sec"><b>事业与自我：</b>${p.work}</p></div>`;
+  });
+  h+=`<div class="card"><p class="role">接下来 7 天 · 三个小行动</p><ul class="act" style="margin-top:10px">
+    ${picks.map(p=>`<li>${p.act}</li>`).join("")}</ul>
+    <p class="sec">不用全做到。挑最有感觉的一个，今天就开始。</p></div>
+    <button onclick="poster()">保存我的三色海报</button>
+    <button class="ghost" onclick="reset()">换三个颜色再测一次</button>`;
+  const r=document.getElementById('result');r.innerHTML=h;
+  document.getElementById('pick').classList.add('hidden');r.classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function poster(){
+  const picks=sel.map(n=>DATA[n-1]);
+  const c=document.createElement('canvas');c.width=1080;c.height=1440;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1440);g.addColorStop(0,"#FFF6F1");g.addColorStop(1,"#FDECEF");
+  x.fillStyle=g;x.fillRect(0,0,1080,1440);
+  x.fillStyle="#2B2320";x.textAlign="center";
+  x.font="700 64px sans-serif";x.fillText("我的 2027 三句悄悄话",540,170);
+  picks.forEach((p,i)=>{
+    const cy=380+i*330;
+    const rg=x.createRadialGradient(190,cy-30,10,220,cy,95);
+    rg.addColorStop(0,"#ffffff");rg.addColorStop(.45,p.light);rg.addColorStop(1,p.deep);
+    x.fillStyle=rg;x.beginPath();x.arc(220,cy,95,0,7);x.fill();
+    x.textAlign="left";x.fillStyle="#D96C8A";x.font="700 34px sans-serif";
+    x.fillText(p.n+"号 "+p.name+" · "+p.kw,370,cy-38);
+    x.fillStyle="#2B2320";x.font="600 46px sans-serif";
+    wrap(x,"「"+p.whisper+"」",370,cy+32,640,60);
+  });
+  x.textAlign="center";x.fillStyle="#A08D80";x.font="32px sans-serif";
+  x.fillText("凭直觉选三个颜色 · 2027 直觉选色",540,1370);
+  const a=document.createElement('a');a.download="我的2027三色海报.png";
+  a.href=c.toDataURL("image/png");a.click();
+}
+function wrap(x,text,px,py,maxW,lh){
+  let line="",y=py;
+  for(const ch of text){if(x.measureText(line+ch).width>maxW){x.fillText(line,px,y);line=ch;y+=lh;}else line+=ch;}
+  x.fillText(line,px,y);
+}
+if(localStorage.getItem("color2027")==="1")showPick();
+</script></body></html>
